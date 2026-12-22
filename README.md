@@ -9,7 +9,7 @@ A complete Flask authentication application using PostgreSQL, SQLAlchemy, Flask-
 
 The verified local PostgreSQL endpoint for this project is `localhost:5432`. Port 6432 did not respond; 5433 is another local PostgreSQL cluster and is not used by this application.
 
-## Setup and run
+## Setup and Run
 
 From this project directory in Anaconda PowerShell Prompt:
 
@@ -25,12 +25,14 @@ conda activate login_registration_env
 python -m pip install -r requirements.txt
 ```
 
-Create the PostgreSQL database (the command uses the local `postgres` password configured in `.env`):
+Create the PostgreSQL database:
 
 ```powershell
 $env:PGPASSWORD='0000'
 & 'C:\Program Files\PostgreSQL\19\bin\psql.exe' -h localhost -p 5432 -U postgres -d postgres -f database_setup.sql
 ```
+
+Keep database credentials in your local `.env` file. Never upload `.env` to GitHub.
 
 The Flask application also calls `db.create_all()` at startup, so the `users` table is created automatically when the database exists.
 
@@ -43,23 +45,29 @@ python app.py
 
 Open http://127.0.0.1:5000.
 
-## Verification query
+## Verification Query
 
 ```sql
-SELECT id, full_name, email, created_at, updated_at FROM users ORDER BY id;
+SELECT id, full_name, email, created_at, updated_at
+FROM users
+ORDER BY id;
 ```
 
 Password hashes are intentionally excluded from the normal inspection query and are never sent to templates.
 
-## Security notes
+## Security Notes
 
-Passwords are hashed with Werkzeug and never stored in plaintext. Forms use Flask-WTF CSRF tokens; SQLAlchemy ORM queries are parameterized; the dashboard requires Flask-Login; cookies are HTTP-only and SameSite=Lax; login `next` redirects are host-validated. Set `SESSION_COOKIE_SECURE=true` behind HTTPS in production, replace `SECRET_KEY`, use a least-privilege database role, and run behind a production WSGI server.
+Passwords are hashed with Werkzeug and never stored in plaintext. Forms use Flask-WTF CSRF tokens; SQLAlchemy ORM queries are parameterized; the dashboard requires Flask-Login; cookies are HTTP-only and SameSite=Lax.
+
+Set `SESSION_COOKIE_SECURE=true` behind HTTPS in production, replace `SECRET_KEY`, use a least-privilege database role, and run behind a production WSGI server.
 
 Forgot-password does not pretend to send mail: it shows a configuration notice until SMTP settings are supplied in `.env`. A real reset workflow should only be enabled with signed, expiring tokens and a configured mail provider.
 
 ## Tests
 
-`tests/test_app.py` exercises page access, registration, PostgreSQL persistence, duplicate-email rejection, password hashing, login/logout, protected dashboard access, invalid credentials, CSRF, and password validation. Run it with:
+`tests/test_app.py` exercises page access, registration, PostgreSQL persistence, duplicate-email rejection, password hashing, login/logout, protected dashboard access, invalid credentials, CSRF, and password validation.
+
+Run tests with:
 
 ```powershell
 python -m unittest discover -s tests -v
