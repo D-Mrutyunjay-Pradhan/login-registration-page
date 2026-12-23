@@ -95,6 +95,7 @@ def create_app(test_config=None):
                     return redirect(url_for("login"))
         return render_template("register.html", form=form)
 
+# Dashboard route - protected user dashboard
     @app.route("/dashboard")
     @login_required
     def dashboard():
